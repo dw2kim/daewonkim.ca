@@ -79,7 +79,7 @@ const TAGS: Record<string, number[]> = {};
 PROJECTS.forEach((p, i) => p.tags.forEach(t => (TAGS[t] = TAGS[t] || []).push(i)));
 
 /* ---------- state ---------- */
-const cv = $<HTMLCanvasElement>('c'), g = cv.getContext('2d')!, panel = $('panel');
+const cv = $<HTMLCanvasElement>('c'), g = cv.getContext('2d')!, panel = $('panel'), hud = document.querySelector<HTMLElement>('.hud')!;
 let W = 0, H = 0, dpr = 1, wide = true;
 let rotY = .7, rotX = -.15, velY = 0, velX = 0, targetY: number | null = null, zoom = 1, sel = -1, hover = -1, tagSel: string | null = null;
 const view = { cx: 0, cy: 0, scale: 100, ready: false }, target = { cx: 0, cy: 0, scale: 100 };
@@ -97,17 +97,20 @@ function layout() {
   W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
   cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
   wide = W >= 760;
+  // fit the brain into the free area: below the header, beside (or above) the panel
+  const top = hud.getBoundingClientRect().bottom + 8;
   if (wide) {
-    const pw = panel.offsetWidth + 28, aw = W - pw;
-    Object.assign(target, { cx: aw / 2, cy: H / 2 + 20, scale: Math.max(60, Math.min(aw * .92, H * .82) / 2.7) });
+    const aw = W - panel.offsetWidth - 28, avail = H - top - 44;
+    Object.assign(target, { cx: aw / 2, cy: top + avail / 2, scale: Math.max(60, Math.min(aw * .95, avail) / 2.15) });
   } else {
-    const top = 86, avail = H - panel.offsetHeight - top - 10;
-    Object.assign(target, { cx: W / 2, cy: top + avail / 2, scale: Math.max(50, Math.min(W * .92, avail * 1.05) / 2.7) });
+    const avail = H - panel.offsetHeight - top - 10;
+    Object.assign(target, { cx: W / 2, cy: top + avail / 2, scale: Math.max(50, Math.min(W * .95, avail * 1.05) / 2.3) });
   }
   if (!view.ready) { Object.assign(view, target); view.ready = true; }
 }
 addEventListener('resize', layout);
-new ResizeObserver(layout).observe(panel);
+const ro = new ResizeObserver(layout); ro.observe(panel); ro.observe(hud);
+document.fonts?.ready.then(layout);
 
 /* ---------- panel UI ---------- */
 const el = (tag: string, cls: string, text?: string) => {
@@ -168,8 +171,13 @@ renderTags();
 const ptrs = new Map<number, { x: number; y: number }>();
 let moved = 0, pinch: { d: number; z: number } | null = null;
 const clampX = (v: number) => Math.max(-.9, Math.min(.9, v)), clampZ = (v: number) => Math.max(.6, Math.min(2.2, v));
+const labelBox: ({ x: number; y: number; w: number; h: number } | null)[] = PROJECTS.map(() => null);
 function hit(x: number, y: number) {
-  let best = -1, bd = 28;
+  for (let i = labelBox.length - 1; i >= 0; i--) {
+    const b = labelBox[i];
+    if (b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return i;
+  }
+  let best = -1, bd = 40;
   home.forEach((n, i) => { const d = Math.hypot(X[n] - x, Y[n] - y); if (d < bd && Z[n] > -.5) { bd = d; best = i; } });
   return best;
 }
@@ -212,13 +220,15 @@ cv.addEventListener('keydown', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (tagSel) pickTag(tagSel); else select(-1); } });
 
 /* ---------- render loop ---------- */
-function label(text: string, x: number, y: number, on: boolean) {
-  g.font = '500 11px "IBM Plex Mono",ui-monospace,monospace';
-  const w = g.measureText(text).width + 14, maxX = (wide ? W - panel.offsetWidth - 28 : W) - w - 8;
+const LH = 34; // label height
+function label(i: number, text: string, x: number, y: number, on: boolean) {
+  g.font = '500 16px "IBM Plex Mono",ui-monospace,monospace';
+  const w = g.measureText(text).width + 24, maxX = (wide ? W - panel.offsetWidth - 28 : W) - w - 8;
   const lx = Math.max(8, Math.min(x, maxX)), ly = Math.max(8, y);
-  g.fillStyle = `rgba(${C.ink},.9)`; g.fillRect(lx, ly, w, 20);
-  g.strokeStyle = on ? `rgb(${C.amber})` : `rgba(${C.fg},.18)`; g.lineWidth = 1; g.strokeRect(lx + .5, ly + .5, w - 1, 19);
-  g.fillStyle = `rgb(${C.fg})`; g.fillText(text, lx + 7, ly + 14);
+  g.fillStyle = `rgba(${C.ink},.92)`; g.fillRect(lx, ly, w, LH);
+  g.strokeStyle = on ? `rgb(${C.amber})` : `rgba(${C.fg},.3)`; g.lineWidth = 1; g.strokeRect(lx + .5, ly + .5, w - 1, LH - 1);
+  g.fillStyle = `rgb(${C.fg})`; g.fillText(text, lx + 12, ly + 22);
+  labelBox[i] = { x: lx, y: ly, w, h: LH };
 }
 function frame(now: number) {
   const t = now / 1000;
@@ -289,6 +299,7 @@ function frame(now: number) {
   }
 
   /* project nodes */
+  labelBox.fill(null);
   home.forEach((n, i) => {
     const p = PROJECTS[i], col = p.status === 'live' ? C.amber : C.cyan, front = Z[n] > -.2;
     const inTag = !tagSel || p.tags.includes(tagSel), on = i === sel || i === hover;
@@ -300,7 +311,7 @@ function frame(now: number) {
     g.fillStyle = `rgb(${C.fg})`; g.beginPath(); g.arc(x, y, Rr * .45, 0, TAU); g.fill();
     const ph = reduceMotion ? .4 : (t * .8 + i * .3) % 1;
     g.strokeStyle = `rgba(${col},${.6 * (1 - ph)})`; g.lineWidth = 1; g.beginPath(); g.arc(x, y, Rr * (1 + ph * 2.4), 0, TAU); g.stroke();
-    if (on || (front && inTag && (wide || Z[n] > .25))) label(p.name, x + Rr * 1.2, y - Rr * 1.2 - 20, on);
+    if (on || (front && inTag && (wide || Z[n] > .25))) label(i, p.name, x + Rr * 1.2, y - Rr * 1.2 - LH, on);
     g.globalAlpha = 1;
     if (!reduceMotion && R() < .008) spawn(n);
   });
@@ -308,9 +319,9 @@ function frame(now: number) {
   /* keywords orbit the selected project */
   if (sel >= 0 && !tagSel && Z[home[sel]] > -.3) {
     const n = home[sel], tg = PROJECTS[sel].tags;
-    g.font = '400 10px "IBM Plex Mono",ui-monospace,monospace';
+    g.font = '400 13px "IBM Plex Mono",ui-monospace,monospace';
     tg.forEach((w, k) => {
-      const ang = k / tg.length * TAU + (reduceMotion ? 0 : t * .12), rr = (70 + (k % 2) * 26) * F[n] * Math.min(1, S / 120);
+      const ang = k / tg.length * TAU + (reduceMotion ? 0 : t * .12), rr = (80 + (k % 2) * 30) * F[n] * Math.min(1, S / 120);
       const x = X[n] + Math.cos(ang) * rr * 1.5, y = Y[n] + Math.sin(ang) * rr, shared = TAGS[w].length > 1;
       g.strokeStyle = `rgba(${C.cyan},.2)`; g.lineWidth = .7; g.beginPath(); g.moveTo(X[n], Y[n]); g.lineTo(x, y); g.stroke();
       g.fillStyle = shared ? `rgb(${C.amber})` : `rgb(${C.dim})`; g.fillText('#' + w, x + 3, y);
