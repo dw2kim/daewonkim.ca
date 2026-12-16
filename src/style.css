@@ -1,3 +1,6 @@
+/* Layout: full-bleed canvas brain; HUD floats top-left; project panel docks right on wide screens, bottom sheet on phones.
+   Single dark look by choice: the brain glows, so the page commits to one night palette.
+   Every class carries a ck- prefix: browser extensions inject global rules for names like .dot or .tag. */
 :root{
   color-scheme:dark;
   --ink:#0c0f11;        /* page ground, faint green-blue bias */
@@ -13,80 +16,93 @@
   --pw:min(720px,48vw);
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden}
-body{background:var(--ink);color:var(--fg);font:16px/1.55 var(--f-body);-webkit-tap-highlight-color:transparent}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
-canvas.grabbing{cursor:grabbing}canvas.hit{cursor:pointer}
-canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--cyan)}
-.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 38% 50%,transparent 45%,var(--ink) 100%)}
+body{margin:0;background:var(--ink);color:var(--fg);font:16px/1.55 var(--f-body);-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+#c.ck-grabbing{cursor:grabbing}#c.ck-hit{cursor:pointer}
+#c:focus-visible{box-shadow:inset 0 0 0 2px var(--cyan)}
+.ck-veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 38% 50%,transparent 45%,var(--ink) 100%)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 
-.hud{position:fixed;top:0;left:0;pointer-events:none;
+/* header */
+.ck-hud{position:fixed;top:0;left:0;pointer-events:none;
   padding-top:calc(18px + env(safe-area-inset-top,0px));
   padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:16px;max-width:min(560px,100%)}
-.eyebrow{font:500 13px/1 var(--f-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
-h1{font:800 clamp(38px,6vw,68px)/1 var(--f-display);letter-spacing:-.02em;margin:12px 0 12px;text-wrap:balance}
-h1 em{font-style:normal;color:var(--amber)}
-.sub{color:var(--dim);max-width:42ch;margin:0;font-size:18px;line-height:1.5}
-.meta{margin-top:14px;font:400 12px/1 var(--f-mono);letter-spacing:.14em;color:var(--dim);font-variant-numeric:tabular-nums}
-.hint{position:fixed;left:0;bottom:0;pointer-events:none;text-align:center;
+.ck-eyebrow{font:500 13px/1 var(--f-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
+.ck-hud h1{font:800 clamp(38px,6vw,68px)/1 var(--f-display);letter-spacing:-.02em;margin:12px 0 12px;text-wrap:balance}
+.ck-hud h1 em{font-style:normal;color:var(--amber)}
+.ck-sub{color:var(--dim);max-width:42ch;margin:0;font-size:18px;line-height:1.5}
+.ck-meta{margin-top:14px;font:400 12px/1 var(--f-mono);letter-spacing:.14em;color:var(--dim);font-variant-numeric:tabular-nums}
+.ck-hint{position:fixed;left:0;bottom:0;pointer-events:none;text-align:center;
   font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
   padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));padding-left:16px;padding-right:16px;width:calc(100% - var(--pw) - 28px)}
 
+/* panel */
 #panel{position:fixed;z-index:5;top:calc(16px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));
   bottom:calc(16px + env(safe-area-inset-bottom,0px));width:var(--pw);overflow-y:auto;
   background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);backdrop-filter:blur(10px)}
-.grab{display:none}
-.sec{padding:24px 30px;border-bottom:1px solid var(--line)}
-.sec:last-child{border-bottom:0}
-.lh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
-.ex{color:var(--amber);letter-spacing:.1em}
+.ck-grab{display:none}
+.ck-sec{padding:24px 30px;border-bottom:1px solid var(--line)}
+.ck-sec:last-child{border-bottom:0}
+.ck-lh{font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 
-#detail .k{font:500 13px/1 var(--f-mono);letter-spacing:.16em;color:var(--amber);display:flex;justify-content:space-between;align-items:center}
+/* project detail */
+.ck-k{font:500 13px/1 var(--f-mono);letter-spacing:.16em;color:var(--amber);display:flex;justify-content:space-between;align-items:center}
 #detail h2{font:800 40px/1.1 var(--f-display);margin:14px 0 14px;letter-spacing:-.01em;text-wrap:balance}
 #detail p{margin:0 0 22px;color:var(--fg);font-size:18px;line-height:1.6;max-width:62ch}
-.x{background:none;border:1px solid var(--line);color:var(--dim);width:38px;height:38px;cursor:pointer;font:500 18px/1 var(--f-mono)}
-.x:hover{color:var(--fg);border-color:var(--dim)}
-.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.tag{font:400 14px/1 var(--f-mono);color:var(--fg);background:transparent;border:1px solid var(--line);padding:9px 12px;cursor:pointer}
-.tag:hover,.tag.on{border-color:var(--cyan);color:var(--cyan)}
-.tag em{font-style:normal;color:var(--dim);margin-left:6px}
-.go{display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:var(--ink);text-decoration:none;font:500 15px/1 var(--f-mono);letter-spacing:.08em;padding:15px 20px}
-.go[aria-disabled="true"]{background:transparent;color:var(--dim);border:1px solid var(--line);pointer-events:none}
-.url{font:400 13px/1.4 var(--f-mono);color:var(--dim);margin-top:10px;word-break:break-all}
+.ck-x{background:none;border:1px solid var(--line);color:var(--dim);width:38px;height:38px;cursor:pointer;font:500 18px/1 var(--f-mono)}
+.ck-x:hover{color:var(--fg);border-color:var(--dim)}
+.ck-lbl{font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:4px 0 12px}
 
+/* stack: boxed like the idea tags, but solid-filled and without the #, so the two read as different things */
+.ck-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ck-chip{font:500 14px/1 var(--f-mono);color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,transparent);
+  border:1px solid transparent;padding:9px 12px;cursor:help}
+.ck-chip:hover,.ck-chip.ck-on{border-color:var(--amber);color:var(--amber)}
+.ck-tip{font-size:15px;line-height:1.5;color:var(--dim);margin:12px 0 24px;min-height:1.5em}
+.ck-tip b{color:var(--fg);font-weight:500}
+
+/* idea tags */
+.ck-tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.ck-tag{font:400 14px/1 var(--f-mono);color:var(--fg);background:transparent;border:1px solid var(--line);padding:9px 12px;cursor:pointer}
+.ck-tag:hover,.ck-tag.ck-on{border-color:var(--cyan);color:var(--cyan)}
+.ck-tag.ck-solo{cursor:default}
+.ck-tag.ck-solo:hover{border-color:var(--line);color:var(--fg)}
+.ck-tag em{font-style:normal;color:var(--dim);margin-left:6px}
+
+.ck-links{display:flex;flex-wrap:wrap;gap:10px}
+.ck-go{display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:var(--ink);text-decoration:none;font:500 15px/1 var(--f-mono);letter-spacing:.08em;padding:15px 20px}
+.ck-go[aria-disabled="true"]{background:transparent;color:var(--dim);border:1px solid var(--line);pointer-events:none}
+.ck-src{display:inline-flex;align-items:center;border:1px solid var(--line);color:var(--fg);text-decoration:none;font:500 15px/1 var(--f-mono);letter-spacing:.08em;padding:15px 20px}
+.ck-src:hover{border-color:var(--cyan);color:var(--cyan)}
+.ck-url{font:400 13px/1.4 var(--f-mono);color:var(--dim);margin-top:10px;word-break:break-all}
+
+/* project list: the row opens details; the LIVE badge opens the app itself */
 #list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
-.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;width:100%;
-  background:transparent;border:1px solid transparent;color:var(--fg);padding:10px;cursor:pointer;font:inherit}
-.it:hover{border-color:var(--line)}
-.it.on{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 7%,transparent)}
-.dot{width:44px;height:44px;display:grid;place-items:center;font:800 20px/1 var(--f-display);border:1px solid var(--line);color:var(--amber)}
-.it.draft .dot{color:var(--cyan)}
-.it .n{font-weight:500;display:block;font-size:19px;line-height:1.3}
-.it .c{font:400 12px/1.5 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.st{font:500 11px/1 var(--f-mono);letter-spacing:.14em;color:var(--amber);border:1px solid currentColor;padding:6px 8px}
-.it.draft .st{color:var(--cyan)}
-#tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.note{color:var(--dim);font-size:14px;margin:12px 0 0}
+.ck-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;
+  border:1px solid transparent;padding-right:12px}
+.ck-row:hover{border-color:var(--line)}
+.ck-row.ck-on{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 7%,transparent)}
+.ck-pick{display:block;text-align:left;width:100%;background:transparent;border:0;color:var(--fg);padding:12px 14px;cursor:pointer;font:inherit}
+.ck-name{font-weight:500;display:block;font-size:19px;line-height:1.3}
+.ck-cat{display:block;font:400 12px/1.5 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.ck-st{font:500 11px/1 var(--f-mono);letter-spacing:.14em;color:var(--amber);border:1px solid currentColor;padding:7px 9px;text-decoration:none;white-space:nowrap}
+a.ck-st:hover{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+.ck-row.ck-draft .ck-st{color:var(--cyan)}
 
-button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ck-note{color:var(--dim);font-size:14px;margin:12px 0 0}
 
 @media (max-width:759px){
   :root{--pw:100%}
-  .hint{width:100%;bottom:auto;top:calc(var(--sheet,40vh) * -1);display:none}
+  .ck-hint{display:none}
   #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:42vh;border-width:1px 0 0;
     padding-bottom:env(safe-area-inset-bottom,0px);transition:max-height .35s ease}
-  #panel.open{max-height:52vh}
-  .grab{display:block;width:40px;height:4px;background:var(--line);margin:8px auto 0}
-  .sec{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-  .sub{display:none}
-  h1{font-size:34px;margin:8px 0 4px}
+  #panel.ck-open{max-height:52vh}
+  .ck-grab{display:block;width:40px;height:4px;background:var(--line);margin:8px auto 0}
+  .ck-sec{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .ck-sub{display:none}
+  .ck-hud h1{font-size:34px;margin:8px 0 4px}
 }
 @media (prefers-reduced-motion:reduce){#panel{transition:none}}
-
-/* added: stack line, label rows, source link */
-[hidden]{display:none!important}
-#detail .lbl{font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:4px 0 12px}
-.stack{font:400 15px/1.7 var(--f-mono);color:var(--fg);margin-bottom:24px}
-.links{display:flex;flex-wrap:wrap;gap:10px}
-.src{display:inline-flex;align-items:center;border:1px solid var(--line);color:var(--fg);text-decoration:none;font:500 15px/1 var(--f-mono);letter-spacing:.08em;padding:15px 20px}
-.src:hover{border-color:var(--cyan);color:var(--cyan)}

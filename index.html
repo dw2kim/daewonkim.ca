@@ -13,40 +13,41 @@
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="Interactive brain map. Drag to rotate, scroll or pinch to zoom, arrow keys also rotate. Use the project list to open projects."></canvas>
-<div class="veil"></div>
+<div class="ck-veil"></div>
 
-<header class="hud">
-  <div class="eyebrow">Portfolio · Project map</div>
+<header class="ck-hud">
+  <div class="ck-eyebrow">Portfolio · Project map</div>
   <h1>Daewon Kim<em>.</em></h1>
-  <p class="sub">Projects I build to learn how real systems work, by building them and measuring them. Each glowing node is a project: click one to see what it is and how it is built.</p>
-  <div class="meta" id="meta"></div>
+  <p class="ck-sub">Projects I build to learn how real systems work, by building them and measuring them. Each glowing node is a project: click one to see what it is and how it is built.</p>
+  <div class="ck-meta" id="meta"></div>
 </header>
-<div class="hint" id="hint">Drag to rotate · Scroll or pinch to zoom · Click a glowing node</div>
+<div class="ck-hint">Drag to rotate · Scroll or pinch to zoom · Click a glowing node</div>
 
 <aside id="panel" aria-label="Projects">
-  <div class="grab" aria-hidden="true"></div>
-  <section class="sec" id="detail" hidden>
-    <div class="k"><span id="dK"></span><button class="x" id="dX" aria-label="Close project">×</button></div>
+  <div class="ck-grab" aria-hidden="true"></div>
+  <section class="ck-sec" id="detail" hidden>
+    <div class="ck-k"><span id="dK"></span><button class="ck-x" id="dX" aria-label="Close project">×</button></div>
     <h2 id="dN"></h2>
     <p id="dD"></p>
-    <div class="lbl">Stack</div>
-    <div class="stack" id="dS"></div>
-    <div class="lbl">Ideas</div>
-    <div class="tagrow" id="dT"></div>
-    <div class="links">
-      <a class="go" id="dG" target="_blank" rel="noopener">Open project →</a>
-      <a class="src" id="dR" target="_blank" rel="noopener">Source ↗</a>
+    <div class="ck-lbl">Stack</div>
+    <div class="ck-chips" id="dS"></div>
+    <p class="ck-tip" id="dTip" aria-live="polite"></p>
+    <div class="ck-lbl">Ideas</div>
+    <div class="ck-tagrow" id="dT"></div>
+    <div class="ck-links">
+      <a class="ck-go" id="dG" target="_blank" rel="noopener">Open project →</a>
+      <a class="ck-src" id="dR" target="_blank" rel="noopener">Source ↗</a>
     </div>
-    <div class="url" id="dU"></div>
+    <div class="ck-url" id="dU"></div>
   </section>
-  <section class="sec">
-    <div class="lh"><span>Projects · <span id="cnt"></span></span></div>
+  <section class="ck-sec">
+    <div class="ck-lh">Projects · <span id="cnt"></span></div>
     <div id="list"></div>
   </section>
-  <section class="sec" id="tagsSec">
-    <div class="lh"><span>Shared ideas</span></div>
+  <section class="ck-sec" id="tagsSec">
+    <div class="ck-lh">Shared ideas</div>
     <div id="tags"></div>
-    <p class="note">Tap an idea to connect every project that uses it.</p>
+    <p class="ck-note">Tap an idea to connect every project that uses it.</p>
   </section>
 </aside>
 

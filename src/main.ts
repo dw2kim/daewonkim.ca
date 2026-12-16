@@ -79,7 +79,7 @@ const TAGS: Record<string, number[]> = {};
 PROJECTS.forEach((p, i) => p.tags.forEach(t => (TAGS[t] = TAGS[t] || []).push(i)));
 
 /* ---------- state ---------- */
-const cv = $<HTMLCanvasElement>('c'), g = cv.getContext('2d')!, panel = $('panel'), hud = document.querySelector<HTMLElement>('.hud')!;
+const cv = $<HTMLCanvasElement>('c'), g = cv.getContext('2d')!, panel = $('panel'), hud = document.querySelector<HTMLElement>('.ck-hud')!;
 let W = 0, H = 0, dpr = 1, wide = true;
 let rotY = .7, rotX = -.15, velY = 0, velX = 0, targetY: number | null = null, zoom = 1, sel = -1, hover = -1, tagSel: string | null = null;
 const view = { cx: 0, cy: 0, scale: 100, ready: false }, target = { cx: 0, cy: 0, scale: 100 };
@@ -116,17 +116,23 @@ document.fonts?.ready.then(layout);
 const el = (tag: string, cls: string, text?: string) => {
   const e = document.createElement(tag); e.className = cls; if (text !== undefined) e.textContent = text; return e;
 };
-const listEl = $('list'), tagsEl = $('tags'), detail = $('detail'), rows: HTMLButtonElement[] = [];
+const listEl = $('list'), tagsEl = $('tags'), detail = $('detail'), rows: HTMLElement[] = [];
 $('cnt').textContent = String(PROJECTS.length);
 PROJECTS.forEach((p, i) => {
-  const b = document.createElement('button');
-  b.className = 'it' + (p.status === 'draft' ? ' draft' : ''); b.id = 'proj-' + i;
-  const mid = el('span', '');
-  mid.append(el('span', 'n', p.name), el('span', 'c', p.cat));
-  b.append(el('span', 'dot', p.name[0]), mid, el('span', 'st', p.status === 'live' ? 'LIVE' : 'DRAFT'));
-  b.onclick = () => select(i === sel ? -1 : i);
-  b.onmouseenter = () => { hover = i; }; b.onmouseleave = () => { hover = -1; };
-  listEl.appendChild(b); rows.push(b);
+  const row = el('div', 'ck-row' + (p.status === 'draft' ? ' ck-draft' : ''));
+  const pick = el('button', 'ck-pick') as HTMLButtonElement;
+  pick.id = 'proj-' + i;
+  pick.append(el('span', 'ck-name', p.name), el('span', 'ck-cat', p.cat));
+  pick.onclick = () => select(i === sel ? -1 : i);
+  row.onmouseenter = () => { hover = i; }; row.onmouseleave = () => { hover = -1; };
+  row.appendChild(pick);
+  if (p.status === 'live' && p.url) {
+    const live = el('a', 'ck-st', 'LIVE ↗') as HTMLAnchorElement;
+    live.href = p.url; live.target = '_blank'; live.rel = 'noopener';
+    live.setAttribute('aria-label', 'Open ' + p.name + ' (live app, new tab)');
+    row.appendChild(live);
+  } else row.appendChild(el('span', 'ck-st', 'DRAFT'));
+  listEl.appendChild(row); rows.push(row);
 });
 function renderTags() {
   tagsEl.innerHTML = '';
@@ -134,7 +140,7 @@ function renderTags() {
     .sort((a, b) => TAGS[b].length - TAGS[a].length || a.localeCompare(b));
   $('tagsSec').hidden = shared.length === 0;
   shared.forEach(t => {
-    const b = el('button', 'tag' + (t === tagSel ? ' on' : ''), '#' + t);
+    const b = el('button', 'ck-tag' + (t === tagSel ? ' ck-on' : ''), '#' + t);
     b.appendChild(el('em', '', String(TAGS[t].length)));
     b.onclick = () => pickTag(t); tagsEl.appendChild(b);
   });
@@ -144,12 +150,30 @@ function renderDetail(i: number) {
   const p = PROJECTS[i], live = p.status === 'live';
   $('dK').textContent = 'N' + String(i + 1).padStart(2, '0') + ' · ' + p.cat.toUpperCase() + ' · ' + (live ? 'LIVE' : 'DRAFT');
   $('dN').textContent = p.name; $('dD').textContent = p.desc;
-  $('dS').textContent = p.stack.join(' · ');
+  const chips = $('dS'), tip = $('dTip'); chips.innerHTML = '';
+  const idle = () => { tip.textContent = 'Hover or tap a tool to see what it does here.'; };
+  const show = (k: number) => {
+    const s = p.stack[k]; tip.textContent = '';
+    tip.append(el('b', '', s.name), ' · ' + s.role);
+  };
+  let pinned = -1;
+  const chipEls = p.stack.map((s, k) => {
+    const b = el('button', 'ck-chip', s.name) as HTMLButtonElement;
+    b.onmouseenter = b.onfocus = () => show(k);
+    b.onmouseleave = b.onblur = () => (pinned >= 0 ? show(pinned) : idle());
+    b.onclick = () => {
+      pinned = pinned === k ? -1 : k;
+      chipEls.forEach((c, j) => c.classList.toggle('ck-on', j === pinned));
+      pinned >= 0 ? show(pinned) : idle();
+    };
+    chips.appendChild(b); return b;
+  });
+  idle();
   const tr = $('dT'); tr.innerHTML = '';
   p.tags.forEach(t => {
-    const b = el('button', 'tag' + (t === tagSel ? ' on' : ''), '#' + t);
+    const b = el('button', 'ck-tag' + (t === tagSel ? ' ck-on' : ''), '#' + t);
     // a tag only one project uses has nothing to connect
-    if (TAGS[t].length > 1) b.onclick = () => pickTag(t); else b.style.cursor = 'default';
+    if (TAGS[t].length > 1) b.onclick = () => pickTag(t); else b.classList.add('ck-solo');
     tr.appendChild(b);
   });
   const go = $<HTMLAnchorElement>('dG');
@@ -159,9 +183,9 @@ function renderDetail(i: number) {
   src.hidden = !p.repo; if (p.repo) src.href = p.repo;
 }
 function select(i: number) {
-  sel = i; rows.forEach((r, k) => r.classList.toggle('on', k === i));
-  if (i < 0) { detail.hidden = true; panel.classList.remove('open'); return; }
-  renderDetail(i); detail.hidden = false; panel.classList.add('open'); panel.scrollTop = 0;
+  sel = i; rows.forEach((r, k) => r.classList.toggle('ck-on', k === i));
+  if (i < 0) { detail.hidden = true; panel.classList.remove('ck-open'); return; }
+  renderDetail(i); detail.hidden = false; panel.classList.add('ck-open'); panel.scrollTop = 0;
   const p = P[home[i]]; targetY = -Math.atan2(p.x, p.z); velY = velX = 0;
 }
 $('dX').onclick = () => select(-1);
@@ -183,12 +207,12 @@ function hit(x: number, y: number) {
 }
 cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 1) { moved = 0; velY = velX = 0; targetY = null; cv.classList.add('grabbing'); }
+  if (ptrs.size === 1) { moved = 0; velY = velX = 0; targetY = null; cv.classList.add('ck-grabbing'); }
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: zoom }; moved = 99; }
 });
 cv.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId);
-  if (!p) { hover = hit(e.clientX, e.clientY); cv.classList.toggle('hit', hover >= 0); return; }
+  if (!p) { hover = hit(e.clientX, e.clientY); cv.classList.toggle('ck-hit', hover >= 0); return; }
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (ptrs.size >= 2 && pinch) { const [a, b] = [...ptrs.values()]; zoom = clampZ(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d); return; }
   moved += Math.abs(dx) + Math.abs(dy);
@@ -198,7 +222,7 @@ function release(e: PointerEvent) {
   if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId);
   if (ptrs.size < 2) pinch = null;
   if (ptrs.size === 0) {
-    cv.classList.remove('grabbing');
+    cv.classList.remove('ck-grabbing');
     if (moved < 8 && e.type === 'pointerup') {
       const h = hit(e.clientX, e.clientY);
       if (h >= 0) select(h); else ripples.push({ x: e.clientX, y: e.clientY, t0: performance.now() });
