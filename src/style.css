@@ -1,5 +1,5 @@
-/* Layout: full-bleed canvas brain; HUD floats top-left; project panel docks right on wide screens, bottom sheet on phones.
-   Single dark look by choice: the brain glows, so the page commits to one night palette.
+/* Layout: full-bleed canvas orbit map; HUD floats top-left; project panel docks right on wide screens, bottom sheet on phones.
+   Single dark look by choice: the orbit map glows, so the page commits to one night palette.
    Every class carries a ck- prefix: browser extensions inject global rules for names like .dot or .tag. */
 :root{
   color-scheme:dark;
