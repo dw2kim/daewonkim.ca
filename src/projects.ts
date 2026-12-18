@@ -3,6 +3,7 @@ export type Project = {
   name: string;
   cat: string;
   status: 'live' | 'draft';
+  year: number;       // which orbit ring the project sits on
   url: string;        // live demo; empty when not published
   repo?: string;      // source code
   stack: { name: string; role: string }[];  // role: what the tool does in this project
@@ -15,6 +16,7 @@ export const PROJECTS: Project[] = [
     name: 'ChatGPT lab',
     cat: 'System design',
     status: 'live',
+    year: 2026,
     url: 'https://chatgpt-lab-web.vercel.app',
     repo: 'https://github.com/dw2kim/chatgpt-lab',
     stack: [
