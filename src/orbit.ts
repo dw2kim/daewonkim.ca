@@ -1,10 +1,10 @@
 // Layout for the orbit map: one ring per year, projects spread evenly on their year's ring.
 const TAU = Math.PI * 2;
 
-/** Every year from the first project to the last, plus one empty "next" ring. */
+/** Every year from the first project to this year (or the last project, if later), plus one empty "next" ring. */
 export function ringYears(projects: { year: number }[], currentYear = new Date().getFullYear()): number[] {
   const ys = projects.map(p => p.year);
-  const lo = ys.length ? Math.min(...ys) : currentYear, hi = ys.length ? Math.max(...ys) : currentYear;
+  const lo = Math.min(currentYear, ...ys), hi = Math.max(currentYear, ...ys);
   const out: number[] = [];
   for (let y = lo; y <= hi + 1; y++) out.push(y);
   return out;
@@ -31,3 +31,6 @@ export function sharedPairs(projects: { tags: string[] }[]): [number, number, st
   }
   return out;
 }
+
+/** Per-frame idle rotation: slower while hovering, none while a project is open so it stays at the front. */
+export const autoSpin = (base: number, sel: number, hover: number) => sel >= 0 ? 0 : hover >= 0 ? base * .3 : base;

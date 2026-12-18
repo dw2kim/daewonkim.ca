@@ -1,6 +1,6 @@
 import './style.css';
 import { PROJECTS } from './projects';
-import { nodeAngles, ringRadius, ringYears, sharedPairs } from './orbit';
+import { autoSpin, nodeAngles, ringRadius, ringYears, sharedPairs } from './orbit';
 
 /* ---------- theme colours from CSS tokens ---------- */
 const css = getComputedStyle(document.documentElement);
@@ -223,7 +223,7 @@ function frame(now: number) {
     rotY += d * .08; rotX += (TILT - rotX) * .06; if (Math.abs(d) < .002) targetY = null;
   } else if (!ptrs.size) {
     rotY += velY; rotX = clampX(rotX + velX); velY *= .94; velX *= .88;
-    if (Math.abs(velY) < .0005) rotY += AUTO * (hover >= 0 || sel >= 0 ? .3 : 1);
+    if (Math.abs(velY) < .0005) rotY += autoSpin(AUTO, sel, hover);
   }
   // nodes drift along their rings; everything holds still while a project is open
   if (!reduceMotion && sel < 0) YEARS.forEach((_, k) => { phase[k] += speed(k) * dt; });
