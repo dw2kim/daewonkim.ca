@@ -1,4 +1,4 @@
-// The projects shown as nodes in the brain. Add a project by adding an entry here.
+// The projects shown as nodes on the orbit map. Add a project by adding an entry here; its year picks the ring.
 export type Project = {
   name: string;
   cat: string;
