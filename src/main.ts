@@ -1,7 +1,7 @@
 import './style.css';
 import { PROJECTS, type Project } from './projects';
 import { BLOCKS, type BlockId } from './blocks';
-import { autoSpin, matches, nodeAngles, ringRadius, ringYears, stackGroups, type KindFilter } from './orbit';
+import { autoSpin, matches, nodeAngles, ringRadius, ringYears, stackGroups, type KindFilter, type Status } from './orbit';
 
 /* ---------- theme colours from CSS tokens ---------- */
 const css = getComputedStyle(document.documentElement);
@@ -44,7 +44,7 @@ const cv = $<HTMLCanvasElement>('c'), g = cv.getContext('2d')!, panel = $('panel
 let W = 0, H = 0, dpr = 1, wide = true;
 let TILT = .5; // camera looks down on the rings; steeper on phones to use the tall screen
 let rotY = .7, rotX = TILT, velY = 0, velX = 0, targetY: number | null = null, zoom = 1, sel = -1, hover = -1;
-let kindSel: KindFilter = null, blockSel: BlockId | null = null; // list filters; they dim the map too
+let kindSel: KindFilter = null, blockSel: BlockId | null = null, statusSel: Status | null = null; // list filters; they dim the map too
 const view = { cx: 0, cy: 0, scale: 100, ready: false }, target = { cx: 0, cy: 0, scale: 100 };
 const n = PROJECTS.length, NX = new Float32Array(n), NY = new Float32Array(n), NZ = new Float32Array(n), NF = new Float32Array(n);
 const ripples: { x: number; y: number; t0: number }[] = [];
@@ -122,6 +122,15 @@ const kindBtns = KINDS.map(([k, name, tip]) => {
   const b = el('button', '', name) as HTMLButtonElement; b.title = tip;
   b.onclick = () => { kindSel = k; renderList(); }; $('kinds').appendChild(b); return b;
 });
+// status chips toggle: Live or Archived, or neither for everything
+const STATUSES = (['live', 'archived', 'draft'] as const).filter(st => PROJECTS.some(p => p.status === st));
+const statusBtns = STATUSES.map(st => {
+  const b = el('button', 'ck-st-' + st) as HTMLButtonElement;
+  b.append(el('i', ''), PILL[st][0] + PILL[st].slice(1).toLowerCase(), el('em', '', String(PROJECTS.filter(p => p.status === st).length)));
+  if (st === 'archived') b.title = 'Still available, no longer maintained';
+  b.onclick = () => { statusSel = statusSel === st ? null : st; renderList(); };
+  $('status').appendChild(b); return b;
+});
 // only blocks some project uses get a filter chip
 const FBLOCKS = BLOCKS.filter(bk => PROJECTS.some(p => p.blocks.includes(bk.id)));
 const blockBtns = FBLOCKS.map(bk => {
@@ -131,11 +140,13 @@ const blockBtns = FBLOCKS.map(bk => {
   b.onclick = () => { blockSel = blockSel === bk.id ? null : bk.id; renderList(); };
   $('filt').appendChild(b); return b;
 });
-const shown = (i: number) => matches(PROJECTS[i], kindSel, blockSel);
+const shown = (i: number) => matches(PROJECTS[i], kindSel, blockSel, statusSel);
 function renderList() {
   kindBtns.forEach((b, k) => b.setAttribute('aria-pressed', String(KINDS[k][0] === kindSel)));
   blockBtns.forEach((b, k) => b.setAttribute('aria-pressed', String(FBLOCKS[k].id === blockSel)));
+  statusBtns.forEach((b, k) => b.setAttribute('aria-pressed', String(STATUSES[k] === statusSel)));
   $('filt').classList.toggle('ck-any', blockSel !== null);
+  $('status').classList.toggle('ck-any', statusSel !== null);
   listEl.innerHTML = '';
   const vis = ORDER.filter(shown);
   if (!vis.length) { listEl.appendChild(el('p', 'ck-empty', 'No projects match. Clear a filter to see more.')); return; }
@@ -254,7 +265,7 @@ cv.addEventListener('keydown', e => {
 });
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (sel >= 0) select(-1); else if (kindSel || blockSel) { kindSel = null; blockSel = null; renderList(); }
+  if (sel >= 0) select(-1); else if (kindSel || blockSel || statusSel) { kindSel = null; blockSel = null; statusSel = null; renderList(); }
 });
 
 /* ---------- render loop ---------- */

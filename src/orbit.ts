@@ -23,8 +23,10 @@ export function nodeAngles(projects: { year: number }[], years: number[]): numbe
 
 /** Kind filter: 'lab' for system-design labs, 'app' for everything shipped (apps and libraries). */
 export type KindFilter = 'lab' | 'app' | null;
-export function matches(p: { kind: Kind; blocks: readonly BlockId[] }, kind: KindFilter, block: BlockId | null): boolean {
+export type Status = 'live' | 'archived' | 'draft';
+export function matches(p: { kind: Kind; blocks: readonly BlockId[]; status?: Status }, kind: KindFilter, block: BlockId | null, status: Status | null = null): boolean {
   if (kind && (kind === 'lab') !== (p.kind === 'lab')) return false;
+  if (status && p.status !== status) return false;
   return !block || p.blocks.includes(block);
 }
 

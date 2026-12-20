@@ -49,6 +49,14 @@ describe('matches', () => {
     expect(matches(app, 'lab', null)).toBe(false);
     expect(matches({ kind: 'library', blocks: [] }, 'app', null)).toBe(true);
   });
+  it('filters by status', () => {
+    const live = { kind: 'app' as const, blocks: [] as const, status: 'live' as const };
+    const old = { kind: 'app' as const, blocks: [] as const, status: 'archived' as const };
+    expect(matches(live, null, null, 'live')).toBe(true);
+    expect(matches(old, null, null, 'live')).toBe(false);
+    expect(matches(old, null, null, 'archived')).toBe(true);
+    expect(matches(old, null, null, null)).toBe(true);
+  });
   it('filters by building block', () => {
     expect(matches(lab, null, 'cache')).toBe(true);
     expect(matches(lab, null, 'queue')).toBe(false);
