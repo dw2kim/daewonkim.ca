@@ -1,3 +1,3 @@
 # daewonkim.ca
 
-Personal portfolio — interactive 3D brain of projects.
+Personal portfolio: an interactive orbit map of projects, one ring per year.
