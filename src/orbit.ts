@@ -9,7 +9,7 @@ export function ringYears(projects: { year: number }[], currentYear = new Date()
   return [...ys, ys[ys.length - 1] + 1];
 }
 
-export const ringRadius = (k: number) => 0.78 + 0.62 * k;
+export const ringRadius = (k: number, inner = 0.78) => inner + 0.62 * k;
 
 /** Base angle of each project: even spacing within its ring, outer rings turned a little so nodes don't line up. */
 export function nodeAngles(projects: { year: number }[], years: number[]): number[] {

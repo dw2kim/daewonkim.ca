@@ -26,6 +26,10 @@ describe('ringRadius', () => {
     expect(ringRadius(0)).toBeCloseTo(0.78);
     expect(ringRadius(1)).toBeCloseTo(1.40);
   });
+  it('can start further out while keeping the same step', () => {
+    expect(ringRadius(0, 1.3)).toBeCloseTo(1.30);
+    expect(ringRadius(2, 1.3)).toBeCloseTo(2.54);
+  });
 });
 
 describe('nodeAngles', () => {
