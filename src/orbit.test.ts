@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autoSpin, nodeAngles, ringRadius, ringYears, sharedPairs } from './orbit';
+import { autoSpin, matches, nodeAngles, ringRadius, ringYears, stackGroups } from './orbit';
 
 const TAU = Math.PI * 2;
 
@@ -7,8 +7,11 @@ describe('ringYears', () => {
   it('adds one "next" ring after the latest year', () => {
     expect(ringYears([{ year: 2026 }], 2026)).toEqual([2026, 2027]);
   });
-  it('keeps empty years between projects as rings', () => {
-    expect(ringYears([{ year: 2026 }, { year: 2028 }], 2026)).toEqual([2026, 2027, 2028, 2029]);
+  it('gives rings only to years that have a project, so old projects do not add empty rings', () => {
+    expect(ringYears([{ year: 2013 }, { year: 2020 }, { year: 2026 }], 2026)).toEqual([2013, 2020, 2026, 2027]);
+  });
+  it('lists each year once, oldest first', () => {
+    expect(ringYears([{ year: 2021 }, { year: 2013 }, { year: 2021 }], 2021)).toEqual([2013, 2021, 2022]);
   });
   it('keeps the current year as a ring and puts "next" after it, even before a project lands in it', () => {
     expect(ringYears([{ year: 2026 }], 2027)).toEqual([2026, 2027, 2028]);
@@ -35,9 +38,35 @@ describe('nodeAngles', () => {
   });
 });
 
-describe('sharedPairs', () => {
-  it('lists only pairs that share a tag, with the shared tags', () => {
-    expect(sharedPairs([{ tags: ['a', 'b'] }, { tags: ['b'] }, { tags: ['c'] }])).toEqual([[0, 1, ['b']]]);
+describe('matches', () => {
+  const lab = { kind: 'lab' as const, blocks: ['database', 'cache'] as const };
+  const app = { kind: 'app' as const, blocks: [] as const };
+  it('matches everything with no filter', () => {
+    expect(matches(app, null, null)).toBe(true);
+  });
+  it('filters by kind, with apps and libraries together under "apps"', () => {
+    expect(matches(lab, 'lab', null)).toBe(true);
+    expect(matches(app, 'lab', null)).toBe(false);
+    expect(matches({ kind: 'library', blocks: [] }, 'app', null)).toBe(true);
+  });
+  it('filters by building block', () => {
+    expect(matches(lab, null, 'cache')).toBe(true);
+    expect(matches(lab, null, 'queue')).toBe(false);
+    expect(matches(app, null, 'cache')).toBe(false);
+  });
+});
+
+describe('stackGroups', () => {
+  it('groups tools under their block in the fixed block order, then the rest under "Also"', () => {
+    const g = stackGroups([
+      { name: 'Redis', block: 'cache' }, { name: 'Java' }, { name: 'Postgres', block: 'database' }, { name: 'k6', block: 'infra' },
+    ]);
+    expect(g.map(x => [x.block, x.items.map(i => i.name)])).toEqual([
+      ['database', ['Postgres']], ['cache', ['Redis']], ['infra', ['k6']], [null, ['Java']],
+    ]);
+  });
+  it('leaves out empty groups', () => {
+    expect(stackGroups([{ name: 'Swift' }])).toEqual([{ block: null, items: [{ name: 'Swift' }] }]);
   });
 });
 

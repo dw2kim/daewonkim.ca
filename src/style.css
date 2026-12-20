@@ -8,8 +8,8 @@
   --line:#253036;       /* hairlines */
   --fg:#e8ece4;         /* primary text */
   --dim:#8b978f;        /* secondary text */
-  --amber:#f2b441;      /* live project nodes, accent */
-  --cyan:#6fd6cf;       /* links, pulses, draft nodes */
+  --amber:#f2b441;      /* the DK core and header mark */
+  --cyan:#6fd6cf;       /* focus rings and link hovers */
   --f-display:'Bricolage Grotesque','Avenir Next','Segoe UI',sans-serif;
   --f-body:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
   --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
@@ -25,84 +25,111 @@ body{margin:0;background:var(--ink);color:var(--fg);font:16px/1.55 var(--f-body)
 .ck-veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 38% 50%,transparent 45%,var(--ink) 100%)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 
-/* header */
-.ck-hud{position:fixed;top:0;left:0;pointer-events:none;
-  padding-top:calc(18px + env(safe-area-inset-top,0px));
-  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:16px;max-width:min(560px,100%)}
-.ck-eyebrow{font:500 13px/1 var(--f-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
-.ck-hud h1{font:800 clamp(38px,6vw,68px)/1 var(--f-display);letter-spacing:-.02em;margin:12px 0 12px;text-wrap:balance}
-.ck-hud h1 em{font-style:normal;color:var(--amber)}
-.ck-sub{color:var(--dim);max-width:42ch;margin:0;font-size:18px;line-height:1.5}
-.ck-meta{margin-top:14px;font:400 12px/1 var(--f-mono);letter-spacing:.14em;color:var(--dim);font-variant-numeric:tabular-nums}
+/* header: an identity card, not a poster. The mark is the map's DK core wearing the six block colours. */
+.ck-hud{position:fixed;top:0;left:0;z-index:4;pointer-events:none;
+  padding-top:calc(22px + env(safe-area-inset-top,0px));
+  padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:16px;max-width:min(560px,100%)}
+.ck-id{display:flex;align-items:center;gap:16px}
+.ck-mark{width:60px;height:60px;flex:none}
+.ck-hud h1{font:600 30px/1.1 var(--f-body);letter-spacing:-.01em;margin:0}
+.ck-role{color:var(--dim);font-size:16px;margin-top:4px}
+.ck-sub{color:#c3cbc3;max-width:46ch;margin:18px 0 0;font-size:16px;line-height:1.55}
+.ck-me{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;pointer-events:auto}
+.ck-me a{font:500 13px/1.6 var(--f-mono);color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+.ck-me a:hover{color:var(--cyan);border-color:var(--cyan)}
+.ck-me em{font-style:normal;color:var(--dim);font-weight:400;margin-left:4px}
 .ck-hint{position:fixed;left:0;bottom:0;pointer-events:none;text-align:center;
   font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
   padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));padding-left:16px;padding-right:16px;width:calc(100% - var(--pw) - 28px)}
 
-/* panel */
+/* panel: two views, never both. List = every project; Detail = one project, replacing the list. */
 #panel{position:fixed;z-index:5;top:calc(16px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));
   bottom:calc(16px + env(safe-area-inset-bottom,0px));width:var(--pw);overflow-y:auto;
-  background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);backdrop-filter:blur(10px)}
+  background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);backdrop-filter:blur(10px)}
 .ck-grab{display:none}
-.ck-sec{padding:24px 30px;border-bottom:1px solid var(--line)}
-.ck-sec:last-child{border-bottom:0}
-.ck-lh{font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.ck-view{animation:ck-in .22s ease}
+@keyframes ck-in{from{opacity:0;transform:translateX(12px)}}
+.ck-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;min-height:62px;padding:0 24px;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+.ck-top h2{font:600 19px var(--f-body);margin:0}
+.ck-n{font:400 13px var(--f-mono);color:var(--dim);font-variant-numeric:tabular-nums}
+.ck-sp{flex:1}
+.ck-btn{background:none;border:1px solid var(--line);color:var(--fg);font:500 13px/1 var(--f-mono);padding:10px 12px;cursor:pointer}
+.ck-btn:hover{border-color:var(--dim)}
 
-/* project detail */
-.ck-k{font:500 13px/1 var(--f-mono);letter-spacing:.16em;color:var(--amber);display:flex;justify-content:space-between;align-items:center}
-#detail h2{font:800 40px/1.1 var(--f-display);margin:14px 0 14px;letter-spacing:-.01em;text-wrap:balance}
-#detail p{margin:0 0 22px;color:var(--fg);font-size:18px;line-height:1.6;max-width:62ch}
-.ck-x{background:none;border:1px solid var(--line);color:var(--dim);width:38px;height:38px;cursor:pointer;font:500 18px/1 var(--f-mono)}
-.ck-x:hover{color:var(--fg);border-color:var(--dim)}
-.ck-lbl{font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:4px 0 12px}
+/* list view: kind switch, block chips, rows grouped by year */
+.ck-kinds{display:flex;gap:0;margin:18px 24px 0;border:1px solid var(--line);width:max-content;max-width:calc(100% - 48px)}
+.ck-kinds button{white-space:nowrap;background:none;border:0;border-right:1px solid var(--line);color:var(--dim);font:500 13px/1 var(--f-mono);padding:10px 14px;cursor:pointer}
+.ck-kinds button:last-child{border-right:0}
+.ck-kinds button[aria-pressed="true"]{background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--fg)}
+.ck-filt{display:flex;flex-wrap:wrap;gap:6px;padding:12px 24px 0}
+.ck-filt button{display:flex;align-items:center;gap:7px;background:none;border:1px solid var(--line);color:var(--fg);font:500 12px/1 var(--f-mono);padding:8px 10px;cursor:pointer}
+.ck-filt button i{width:9px;height:9px;border-radius:50%}
+.ck-filt button em{font-style:normal;color:var(--dim)}
+.ck-filt button[aria-pressed="true"]{border-color:var(--fg)}
+.ck-filt.ck-any button[aria-pressed="false"]{opacity:.45}
+.ck-yr{display:flex;align-items:center;gap:10px;padding:22px 24px 6px;font:500 12px/1 var(--f-mono);letter-spacing:.14em;color:var(--dim)}
+.ck-yr::after{content:'';flex:1;border-top:1px solid var(--line)}
+.ck-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;text-align:left;
+  background:none;border:0;border-left:2px solid transparent;color:var(--fg);font:inherit;padding:12px 24px 12px 22px;cursor:pointer}
+.ck-row:hover{background:color-mix(in srgb,var(--fg) 4%,transparent);border-left-color:var(--dim)}
+.ck-row.ck-dim{opacity:.3}
+.ck-name{display:block;font:500 18px/1.3 var(--f-body)}
+.ck-sub2{display:block;font:400 12.5px/1.5 var(--f-mono);color:var(--dim);margin-top:2px}
+.ck-empty{color:var(--dim);padding:22px 24px}
 
-/* stack: boxed like the idea tags, but solid-filled and without the #, so the two read as different things */
-.ck-chips{display:flex;flex-wrap:wrap;gap:8px}
-.ck-chip{font:500 14px/1 var(--f-mono);color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,transparent);
-  border:1px solid transparent;padding:9px 12px;cursor:help}
-.ck-chip:hover,.ck-chip.ck-on{border-color:var(--amber);color:var(--amber)}
-.ck-tip{font-size:15px;line-height:1.5;color:var(--dim);margin:12px 0 24px;min-height:1.5em}
-.ck-tip b{color:var(--fg);font-weight:500}
+/* node thumbnails (list rows and detail header): same drawing as the map */
+.ck-node{display:block;width:44px;height:44px}
+.ck-node.ck-big{width:76px;height:76px}
+img.ck-node{border-radius:22%;box-shadow:0 0 0 1px var(--line)}
+.ck-lib{display:grid;place-items:center;border-radius:22%;border:1.5px solid var(--fg);font:500 15px var(--f-mono);color:var(--fg)}
+.ck-lib.ck-big{font-size:24px}
 
-/* idea tags */
-.ck-tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.ck-tag{font:400 14px/1 var(--f-mono);color:var(--fg);background:transparent;border:1px solid var(--line);padding:9px 12px;cursor:pointer}
-.ck-tag:hover,.ck-tag.ck-on{border-color:var(--cyan);color:var(--cyan)}
-.ck-tag.ck-solo{cursor:default}
-.ck-tag.ck-solo:hover{border-color:var(--line);color:var(--fg)}
-.ck-tag em{font-style:normal;color:var(--dim);margin-left:6px}
+.ck-pill{font:500 11px/1 var(--f-mono);letter-spacing:.12em;padding:6px 8px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.ck-pill.ck-live{color:#3ccb55;border-color:color-mix(in srgb,#3ccb55 45%,transparent)}
+.ck-pill.ck-live::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#3ccb55;margin-right:7px;vertical-align:1px}
 
-.ck-links{display:flex;flex-wrap:wrap;gap:10px}
-.ck-go{display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:var(--ink);text-decoration:none;font:500 15px/1 var(--f-mono);letter-spacing:.08em;padding:15px 20px}
-.ck-go[aria-disabled="true"]{background:transparent;color:var(--dim);border:1px solid var(--line);pointer-events:none}
-.ck-src{display:inline-flex;align-items:center;border:1px solid var(--line);color:var(--fg);text-decoration:none;font:500 15px/1 var(--f-mono);letter-spacing:.08em;padding:15px 20px}
-.ck-src:hover{border-color:var(--cyan);color:var(--cyan)}
-.ck-url{font:400 13px/1.4 var(--f-mono);color:var(--dim);margin-top:10px;word-break:break-all}
-
-/* project list: the row opens details; the LIVE badge opens the app itself */
-#list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
-.ck-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;
-  border:1px solid transparent;padding-right:12px}
-.ck-row:hover{border-color:var(--line)}
-.ck-row.ck-on{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 7%,transparent)}
-.ck-pick{display:block;text-align:left;width:100%;background:transparent;border:0;color:var(--fg);padding:12px 14px;cursor:pointer;font:inherit}
-.ck-name{font-weight:500;display:block;font-size:19px;line-height:1.3}
-.ck-cat{display:block;font:400 12px/1.5 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.ck-st{font:500 11px/1 var(--f-mono);letter-spacing:.14em;color:var(--amber);border:1px solid currentColor;padding:7px 9px;text-decoration:none;white-space:nowrap}
-a.ck-st:hover{background:var(--amber);color:var(--ink);border-color:var(--amber)}
-.ck-row.ck-draft .ck-st{color:var(--cyan)}
-
-#tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.ck-note{color:var(--dim);font-size:14px;margin:12px 0 0}
+/* detail view */
+.ck-dh{display:flex;gap:20px;align-items:center;padding:26px 28px 6px}
+.ck-dh h3{font:600 32px/1.15 var(--f-body);margin:0;letter-spacing:-.015em;text-wrap:balance}
+.ck-dmeta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;font:400 13px var(--f-mono);color:var(--dim)}
+.ck-ds{padding:16px 28px}
+.ck-ds>p{margin:0;font-size:17px;line-height:1.6;max-width:62ch}
+.ck-stats{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.ck-stats li{font:500 14px var(--f-mono);border:1px solid var(--line);padding:9px 12px}
+.ck-lbl{font:500 12px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 12px}
+.ck-blk{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.ck-blk:first-of-type{border-top:0}
+.ck-bn{display:flex;align-items:center;gap:9px;font:500 14px/1.5 var(--f-body)}
+.ck-bn i{width:10px;height:10px;border-radius:50%;flex:none}
+.ck-tool+.ck-tool{margin-top:8px}
+.ck-tool b{font:500 14px var(--f-mono)}
+.ck-tool span{display:block;font-size:14px;color:var(--dim);line-height:1.45}
+.ck-tagrow{display:flex;flex-wrap:wrap;gap:8px}
+.ck-tag{font:400 13px/1 var(--f-mono);border:1px solid var(--line);padding:8px 10px;color:var(--dim)}
+.ck-acts{display:flex;flex-wrap:wrap;gap:10px;padding:8px 28px 30px}
+.ck-cta{background:var(--fg);color:var(--ink);text-decoration:none;font:500 14px/1 var(--f-mono);padding:14px 18px}
+.ck-cta:hover{background:var(--cyan)}
+.ck-sec2{border:1px solid var(--line);color:var(--fg);text-decoration:none;font:500 14px/1 var(--f-mono);padding:14px 18px}
+.ck-sec2:hover{border-color:var(--cyan);color:var(--cyan)}
 
 @media (max-width:759px){
   :root{--pw:100%}
   .ck-hint{display:none}
   #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:42vh;border-width:1px 0 0;
     padding-bottom:env(safe-area-inset-bottom,0px);transition:max-height .35s ease}
-  #panel.ck-open{max-height:52vh}
+  #panel.ck-open{max-height:60vh}
   .ck-grab{display:block;width:40px;height:4px;background:var(--line);margin:8px auto 0}
-  .ck-sec{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .ck-top,.ck-yr,.ck-row,.ck-filt,.ck-ds,.ck-dh,.ck-acts{padding-left:16px;padding-right:16px}
+  .ck-kinds{margin-left:16px}
+  .ck-hud{padding-left:max(16px,env(safe-area-inset-left,0px));padding-top:calc(16px + env(safe-area-inset-top,0px))}
   .ck-sub{display:none}
-  .ck-hud h1{font-size:34px;margin:8px 0 4px}
+  .ck-mark{width:44px;height:44px}
+  .ck-hud h1{font-size:24px}
+  .ck-role{font-size:14px}
+  .ck-me{gap:4px 14px;margin-top:10px}
+  .ck-me em{display:none}
+  .ck-blk{grid-template-columns:1fr;gap:6px}
+  .ck-dh h3{font-size:26px}
 }
-@media (prefers-reduced-motion:reduce){#panel{transition:none}}
+@media (prefers-reduced-motion:reduce){#panel{transition:none}.ck-view{animation:none}}

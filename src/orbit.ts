@@ -1,13 +1,12 @@
-// Layout for the orbit map: one ring per year, projects spread evenly on their year's ring.
+// Layout and filtering for the orbit map: one ring per year that has a project, projects spread evenly on their ring.
+import { BLOCKS, type BlockId, type Kind } from './blocks';
 const TAU = Math.PI * 2;
 
-/** Every year from the first project to this year (or the last project, if later), plus one empty "next" ring. */
+/** Each year that has a project, plus this year, oldest first, then one empty "next" ring.
+ *  Years with no project get no ring, so a project from long ago does not add a run of empty rings. */
 export function ringYears(projects: { year: number }[], currentYear = new Date().getFullYear()): number[] {
-  const ys = projects.map(p => p.year);
-  const lo = Math.min(currentYear, ...ys), hi = Math.max(currentYear, ...ys);
-  const out: number[] = [];
-  for (let y = lo; y <= hi + 1; y++) out.push(y);
-  return out;
+  const ys = [...new Set([currentYear, ...projects.map(p => p.year)])].sort((a, b) => a - b);
+  return [...ys, ys[ys.length - 1] + 1];
 }
 
 export const ringRadius = (k: number) => 0.78 + 0.62 * k;
@@ -22,14 +21,17 @@ export function nodeAngles(projects: { year: number }[], years: number[]): numbe
   });
 }
 
-/** Every pair of projects that shares at least one tag, with the tags they share. */
-export function sharedPairs(projects: { tags: string[] }[]): [number, number, string[]][] {
-  const out: [number, number, string[]][] = [];
-  for (let i = 0; i < projects.length; i++) for (let j = i + 1; j < projects.length; j++) {
-    const sh = projects[i].tags.filter(t => projects[j].tags.includes(t));
-    if (sh.length) out.push([i, j, sh]);
-  }
-  return out;
+/** Kind filter: 'lab' for system-design labs, 'app' for everything shipped (apps and libraries). */
+export type KindFilter = 'lab' | 'app' | null;
+export function matches(p: { kind: Kind; blocks: readonly BlockId[] }, kind: KindFilter, block: BlockId | null): boolean {
+  if (kind && (kind === 'lab') !== (p.kind === 'lab')) return false;
+  return !block || p.blocks.includes(block);
+}
+
+/** A project's tools grouped by building block, in the fixed block order; tools with no block go last (block null). */
+export function stackGroups<T extends { name: string; block?: string }>(stack: T[]): { block: BlockId | null; items: T[] }[] {
+  const order: (BlockId | null)[] = [...BLOCKS.map(b => b.id), null];
+  return order.map(block => ({ block, items: stack.filter(s => (s.block ?? null) === block) })).filter(g => g.items.length);
 }
 
 /** Per-frame idle rotation: slower while hovering, none while a project is open so it stays at the front. */

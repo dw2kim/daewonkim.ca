@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Daewon Kim · Portfolio</title>
-<meta name="description" content="Daewon Kim's portfolio: projects built to learn how real systems work.">
+<meta name="description" content="Daewon Kim, mobile engineering manager in Toronto: shipped apps, open source and system design labs.">
 <meta name="theme-color" content="#0c0f11">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0f11'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23f2b441'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,42 +12,45 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 </head>
 <body>
-<canvas id="c" tabindex="0" aria-label="Interactive orbit map of projects. Each ring is a year. Drag to rotate, scroll or pinch to zoom, arrow keys also rotate. Use the project list to open projects."></canvas>
+<canvas id="c" tabindex="0" aria-label="Interactive orbit map of projects. Each ring is a year, each node a project. Drag to rotate, scroll or pinch to zoom, arrow keys also rotate. Use the project list to open projects."></canvas>
 <div class="ck-veil"></div>
 
 <header class="ck-hud">
-  <div class="ck-eyebrow">Portfolio · Project map</div>
-  <h1>Daewon Kim<em>.</em></h1>
-  <p class="ck-sub">Projects I build to learn how real systems work, by building them and measuring them. Each ring is a year and each glowing node is a project: click one to see what it is and how it is built.</p>
-  <div class="ck-meta" id="meta"></div>
+  <div class="ck-id">
+    <svg class="ck-mark" id="mark" viewBox="0 0 60 60" aria-hidden="true"></svg>
+    <div>
+      <h1>Daewon Kim</h1>
+      <div class="ck-role">Engineering Manager, Mobile · Toronto</div>
+    </div>
+  </div>
+  <p class="ck-sub">I lead mobile teams by day and build to stay sharp: apps with 150K+ downloads, and now labs that rebuild well-known systems and measure them. Each ring is a year; each node is a project.</p>
+  <nav class="ck-me" aria-label="Elsewhere">
+    <a href="https://github.com/dw2kim" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/dw2kim/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://youtube.com/dw2kim" target="_blank" rel="noopener">YouTube <em>5K+ · Korean</em></a>
+    <a href="/daewon-kim-resume.pdf" target="_blank" rel="noopener">Résumé</a>
+    <a href="mailto:dw2kim@gmail.com">Email</a>
+  </nav>
 </header>
-<div class="ck-hint">Drag to rotate · Scroll or pinch to zoom · Click a glowing node</div>
+<div class="ck-hint">Drag to rotate · Scroll or pinch to zoom · Click a node</div>
 
 <aside id="panel" aria-label="Projects">
   <div class="ck-grab" aria-hidden="true"></div>
-  <section class="ck-sec" id="detail" hidden>
-    <div class="ck-k"><span id="dK"></span><button class="ck-x" id="dX" aria-label="Close project">×</button></div>
-    <h2 id="dN"></h2>
-    <p id="dD"></p>
-    <div class="ck-lbl">Stack</div>
-    <div class="ck-chips" id="dS"></div>
-    <p class="ck-tip" id="dTip" aria-live="polite"></p>
-    <div class="ck-lbl">Ideas</div>
-    <div class="ck-tagrow" id="dT"></div>
-    <div class="ck-links">
-      <a class="ck-go" id="dG" target="_blank" rel="noopener">Open project →</a>
-      <a class="ck-src" id="dR" target="_blank" rel="noopener">Source ↗</a>
-    </div>
-    <div class="ck-url" id="dU"></div>
-  </section>
-  <section class="ck-sec">
-    <div class="ck-lh">Projects · <span id="cnt"></span></div>
+  <section class="ck-view" id="vList">
+    <div class="ck-top"><h2>Projects</h2><span class="ck-n" id="cnt"></span></div>
+    <div class="ck-kinds" id="kinds" role="group" aria-label="Show"></div>
+    <div class="ck-filt" id="filt" role="group" aria-label="Building blocks"></div>
     <div id="list"></div>
   </section>
-  <section class="ck-sec" id="tagsSec">
-    <div class="ck-lh">Shared ideas</div>
-    <div id="tags"></div>
-    <p class="ck-note">Tap an idea to connect every project that uses it.</p>
+  <section class="ck-view" id="vDetail" hidden>
+    <div class="ck-top">
+      <button class="ck-btn" id="dBack">← All projects</button>
+      <span class="ck-sp"></span>
+      <span class="ck-n" id="dPos"></span>
+      <button class="ck-btn" id="dPrev" aria-label="Previous project">‹</button>
+      <button class="ck-btn" id="dNext" aria-label="Next project">›</button>
+    </div>
+    <div id="dBody"></div>
   </section>
 </aside>
 
