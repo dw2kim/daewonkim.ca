@@ -4,7 +4,7 @@ import type { BlockId, Kind } from './blocks';
 export type Project = {
   name: string;
   kind: Kind;         // lab: system-design lab (segmented ring node) · app: shipped mobile app (icon node) · library: open source
-  status: 'live' | 'draft';
+  status: 'live' | 'archived' | 'draft';  // archived: still available, no longer maintained
   year: number;       // which orbit ring the project sits on: the year it shipped or started
   desc: string;
   blocks: BlockId[];  // building blocks it uses; colours the node ring and drives the block filter
@@ -64,7 +64,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'YT Subs Count',
     kind: 'app',
-    status: 'live',
+    status: 'archived',
     year: 2022,
     icon: '/apps/subs_count.png',
     ios: 'https://apps.apple.com/ca/app/subscribers-count-for-youtube/id1602927954',
@@ -82,7 +82,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'Gym Timer Pro',
     kind: 'app',
-    status: 'live',
+    status: 'archived',
     year: 2020,
     icon: '/apps/timer.png',
     ios: 'https://apps.apple.com/ca/app/gym-timer-pro/id1539358626',
@@ -100,7 +100,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'DK.SlidingPanel',
     kind: 'library',
-    status: 'live',
+    status: 'archived',
     year: 2013,
     repo: 'https://github.com/dw2kim/slidingpanel',
     nuget: 'https://www.nuget.org/packages/DK.SlidingPanel',

@@ -107,7 +107,8 @@ function thumb(p: Project, big = false): Element {
 }
 const KIND_LABEL = { lab: 'System design lab', app: 'Mobile app', library: 'Open-source library' } as const;
 const subline = (p: Project) => p.kind === 'lab' ? usedBlocks(p).map(b => b.name).join(' · ') : KIND_LABEL[p.kind] + (p.stats ? ' · ' + p.stats[0] : '');
-const pill = (p: Project) => el('span', 'ck-pill' + (p.status === 'live' ? ' ck-live' : ''), p.status === 'live' ? 'LIVE' : 'DRAFT');
+const PILL = { live: 'LIVE', archived: 'ARCHIVED', draft: 'DRAFT' } as const;
+const pill = (p: Project) => { const e = el('span', 'ck-pill ck-' + p.status, PILL[p.status]); if (p.status === 'archived') e.title = 'Still available, no longer maintained'; return e; };
 
 $('mark').append(...ringSvg(BLOCKS.slice(), 60, true, false).childNodes);
 $('mark').insertAdjacentHTML('beforeend', `<circle cx="30" cy="30" r="13" fill="rgb(${C.amber})"/><text x="30" y="34.5" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="12" fill="rgb(${C.ink})">DK</text>`);
@@ -159,7 +160,7 @@ function renderDetail(i: number) {
   $('dPos').textContent = (pos + 1) + ' / ' + ORDER.length;
   body.innerHTML = '';
   const head = el('div', 'ck-dh'), ht = el('div', ''), meta = el('div', 'ck-dmeta');
-  meta.append(pill(p), KIND_LABEL[p.kind] + ' · ' + p.year);
+  meta.append(pill(p), KIND_LABEL[p.kind] + ' · ' + p.year + (p.status === 'archived' ? ' · still available, no longer maintained' : ''));
   ht.append(el('h3', '', p.name), meta); head.append(thumb(p, true), ht); body.appendChild(head);
   const sec = (label?: string) => { const s2 = el('div', 'ck-ds'); if (label) s2.appendChild(el('div', 'ck-lbl', label)); body.appendChild(s2); return s2; };
   sec().appendChild(el('p', '', p.desc));
@@ -326,7 +327,7 @@ function frame(now: number) {
     const p = PROJECTS[i], live = p.status === 'live', front = NZ[i] > -.2;
     const inFilter = shown(i), on = i === sel || i === hover;
     const hidden = NZ[i] < 0 && Math.hypot(NX[i] - core.x, NY[i] - core.y) < cr * 1.2;
-    const base = (hidden ? .3 : 1) * (inFilter ? 1 : .18) * (sel >= 0 && !on ? .45 : 1);
+    const base = (hidden ? .3 : 1) * (inFilter ? 1 : .18) * (sel >= 0 && !on ? .45 : 1) * (p.status === 'archived' && !on ? .7 : 1); // archived recede a little
     const x = NX[i], y = NY[i], Rr = (on ? 19 : 15) * NF[i] * ns;
     g.globalAlpha = base;
     // soft glow, brighter for live projects
