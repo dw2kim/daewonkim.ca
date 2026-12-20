@@ -1,5 +1,5 @@
 // Layout and filtering for the orbit map: one ring per year that has a project, projects spread evenly on their ring.
-import { BLOCKS, type BlockId, type Kind } from './blocks';
+import { BLOCKS, type BlockId, type LayerId } from './blocks';
 const TAU = Math.PI * 2;
 
 /** Each year that has a project, plus this year, oldest first, then one empty "next" ring.
@@ -21,11 +21,10 @@ export function nodeAngles(projects: { year: number }[], years: number[]): numbe
   });
 }
 
-/** Kind filter: 'lab' for system-design labs, 'app' for everything shipped (apps and libraries). */
-export type KindFilter = 'lab' | 'app' | null;
 export type Status = 'live' | 'archived' | 'draft';
-export function matches(p: { kind: Kind; blocks: readonly BlockId[]; status?: Status }, kind: KindFilter, block: BlockId | null, status: Status | null = null): boolean {
-  if (kind && (kind === 'lab') !== (p.kind === 'lab')) return false;
+/** Whether a project passes the list filters: a stack layer, a building block and a status (null = any). */
+export function matches(p: { layers: readonly LayerId[]; blocks: readonly BlockId[]; status?: Status }, layer: LayerId | null, block: BlockId | null, status: Status | null = null): boolean {
+  if (layer && !p.layers.includes(layer)) return false;
   if (status && p.status !== status) return false;
   return !block || p.blocks.includes(block);
 }

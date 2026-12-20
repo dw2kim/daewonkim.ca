@@ -39,19 +39,19 @@ describe('nodeAngles', () => {
 });
 
 describe('matches', () => {
-  const lab = { kind: 'lab' as const, blocks: ['database', 'cache'] as const };
-  const app = { kind: 'app' as const, blocks: [] as const };
+  const lab = { layers: ['frontend', 'backend'] as const, blocks: ['database', 'cache'] as const };
+  const app = { layers: ['mobile'] as const, blocks: [] as const };
   it('matches everything with no filter', () => {
     expect(matches(app, null, null)).toBe(true);
   });
-  it('filters by kind, with apps and libraries together under "apps"', () => {
-    expect(matches(lab, 'lab', null)).toBe(true);
-    expect(matches(app, 'lab', null)).toBe(false);
-    expect(matches({ kind: 'library', blocks: [] }, 'app', null)).toBe(true);
+  it('filters by layer; a project can span several', () => {
+    expect(matches(lab, 'backend', null)).toBe(true);
+    expect(matches(lab, 'frontend', null)).toBe(true);
+    expect(matches(lab, 'mobile', null)).toBe(false);
+    expect(matches(app, 'mobile', null)).toBe(true);
   });
   it('filters by status', () => {
-    const live = { kind: 'app' as const, blocks: [] as const, status: 'live' as const };
-    const old = { kind: 'app' as const, blocks: [] as const, status: 'archived' as const };
+    const live = { ...app, status: 'live' as const }, old = { ...app, status: 'archived' as const };
     expect(matches(live, null, null, 'live')).toBe(true);
     expect(matches(old, null, null, 'live')).toBe(false);
     expect(matches(old, null, null, 'archived')).toBe(true);
@@ -67,10 +67,10 @@ describe('matches', () => {
 describe('stackGroups', () => {
   it('groups tools under their block in the fixed block order, then the rest under "Also"', () => {
     const g = stackGroups([
-      { name: 'Redis', block: 'cache' }, { name: 'Java' }, { name: 'Postgres', block: 'database' }, { name: 'k6', block: 'infra' },
+      { name: 'Redis', block: 'cache' }, { name: 'Java' }, { name: 'Postgres', block: 'database' }, { name: 'k6', block: 'queue' },
     ]);
     expect(g.map(x => [x.block, x.items.map(i => i.name)])).toEqual([
-      ['database', ['Postgres']], ['cache', ['Redis']], ['infra', ['k6']], [null, ['Java']],
+      ['database', ['Postgres']], ['cache', ['Redis']], ['queue', ['k6']], [null, ['Java']],
     ]);
   });
   it('leaves out empty groups', () => {

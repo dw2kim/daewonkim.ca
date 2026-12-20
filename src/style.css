@@ -65,7 +65,6 @@ body:has(#panel.ck-open) .ck-hint{display:none}
 
 /* list view: kind switch, block chips, rows grouped by year */
 .ck-seg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 18px 0}
-.ck-kinds{display:flex;gap:0;border:1px solid var(--line);width:max-content}
 .ck-status{display:flex;gap:5px}
 .ck-status button{display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);color:var(--fg);font:500 11.5px/1 var(--f-mono);padding:7px 8px;cursor:pointer}
 .ck-status button i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
@@ -73,9 +72,6 @@ body:has(#panel.ck-open) .ck-hint{display:none}
 .ck-status button em{font-style:normal;color:var(--dim)}
 .ck-status button[aria-pressed="true"]{border-color:var(--fg)}
 .ck-status.ck-any button[aria-pressed="false"]{opacity:.45}
-.ck-kinds button{white-space:nowrap;background:none;border:0;border-right:1px solid var(--line);color:var(--dim);font:500 12px/1 var(--f-mono);padding:8px 11px;cursor:pointer}
-.ck-kinds button:last-child{border-right:0}
-.ck-kinds button[aria-pressed="true"]{background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--fg)}
 .ck-filt{display:flex;flex-wrap:wrap;gap:5px;padding:10px 18px 0}
 .ck-filt button{display:flex;align-items:center;gap:7px;background:none;border:1px solid var(--line);color:var(--fg);font:500 11.5px/1 var(--f-mono);padding:6px 8px;cursor:pointer}
 .ck-filt button i{width:9px;height:9px;border-radius:50%}

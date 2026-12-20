@@ -1,7 +1,7 @@
 import './style.css';
 import { PROJECTS, type Project } from './projects';
-import { BLOCKS, type BlockId } from './blocks';
-import { autoSpin, matches, nodeAngles, ringRadius, ringYears, stackGroups, type KindFilter, type Status } from './orbit';
+import { BLOCKS, LAYERS, type BlockId, type LayerId } from './blocks';
+import { autoSpin, matches, nodeAngles, ringRadius, ringYears, stackGroups, type Status } from './orbit';
 
 /* ---------- theme colours from CSS tokens ---------- */
 const css = getComputedStyle(document.documentElement);
@@ -44,7 +44,7 @@ const cv = $<HTMLCanvasElement>('c'), g = cv.getContext('2d')!, panel = $('panel
 let W = 0, H = 0, dpr = 1, wide = true;
 let TILT = .5; // camera looks down on the rings; steeper on phones to use the tall screen
 let rotY = .7, rotX = TILT, velY = 0, velX = 0, targetY: number | null = null, zoom = 1, sel = -1, hover = -1;
-let kindSel: KindFilter = null, blockSel: BlockId | null = null, statusSel: Status | null = null; // list filters; they dim the map too
+let layerSel: LayerId | null = null, blockSel: BlockId | null = null, statusSel: Status | null = null; // list filters; they dim the map too
 const view = { cx: 0, cy: 0, scale: 100, ready: false }, target = { cx: 0, cy: 0, scale: 100 };
 const n = PROJECTS.length, NX = new Float32Array(n), NY = new Float32Array(n), NZ = new Float32Array(n), NF = new Float32Array(n);
 const ripples: { x: number; y: number; t0: number }[] = [];
@@ -117,10 +117,12 @@ const listEl = $('list'), vList = $('vList'), vDetail = $('vDetail');
 $('cnt').textContent = String(PROJECTS.length);
 // newest first in the list, grouped by year
 const ORDER = PROJECTS.map((_, i) => i).sort((a, b) => PROJECTS[b].year - PROJECTS[a].year || a - b);
-const KINDS: [KindFilter, string, string][] = [[null, 'All', 'Everything'], ['lab', 'System design', 'System design labs'], ['app', 'Apps', 'Mobile apps and open-source libraries']];
-const kindBtns = KINDS.map(([k, name, tip]) => {
-  const b = el('button', '', name) as HTMLButtonElement; b.title = tip;
-  b.onclick = () => { kindSel = k; renderList(); }; $('kinds').appendChild(b); return b;
+// layer chips toggle: Mobile, Frontend or Backend, or none for everything
+const layerBtns = LAYERS.map(ly => {
+  const b = el('button', '') as HTMLButtonElement;
+  b.append(ly.name, el('em', '', String(PROJECTS.filter(p => p.layers.includes(ly.id)).length)));
+  b.onclick = () => { layerSel = layerSel === ly.id ? null : ly.id; renderList(); };
+  $('layers').appendChild(b); return b;
 });
 // status chips toggle: Live or Archived, or neither for everything
 const STATUSES = (['live', 'archived', 'draft'] as const).filter(st => PROJECTS.some(p => p.status === st));
@@ -140,9 +142,10 @@ const blockBtns = FBLOCKS.map(bk => {
   b.onclick = () => { blockSel = blockSel === bk.id ? null : bk.id; renderList(); };
   $('filt').appendChild(b); return b;
 });
-const shown = (i: number) => matches(PROJECTS[i], kindSel, blockSel, statusSel);
+const shown = (i: number) => matches(PROJECTS[i], layerSel, blockSel, statusSel);
 function renderList() {
-  kindBtns.forEach((b, k) => b.setAttribute('aria-pressed', String(KINDS[k][0] === kindSel)));
+  layerBtns.forEach((b, k) => b.setAttribute('aria-pressed', String(LAYERS[k].id === layerSel)));
+  $('layers').classList.toggle('ck-any', layerSel !== null);
   blockBtns.forEach((b, k) => b.setAttribute('aria-pressed', String(FBLOCKS[k].id === blockSel)));
   statusBtns.forEach((b, k) => b.setAttribute('aria-pressed', String(STATUSES[k] === statusSel)));
   $('filt').classList.toggle('ck-any', blockSel !== null);
@@ -265,7 +268,7 @@ cv.addEventListener('keydown', e => {
 });
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (sel >= 0) select(-1); else if (kindSel || blockSel || statusSel) { kindSel = null; blockSel = null; statusSel = null; renderList(); }
+  if (sel >= 0) select(-1); else if (layerSel || blockSel || statusSel) { layerSel = null; blockSel = null; statusSel = null; renderList(); }
 });
 
 /* ---------- render loop ---------- */
@@ -330,7 +333,7 @@ function frame(now: number) {
   });
 
   /* nodes behind the core, then the core, then nodes in front */
-  const core = proj(0, 0, 0), cr = S * .13 * (reduceMotion ? 1 : 1 + Math.sin(t * 2) * .08);
+  const core = proj(0, 0, 0), cr = Math.max(28, S * .3) * (reduceMotion ? 1 : 1 + Math.sin(t * 2) * .05); // big enough to read the name
   const order = PROJECTS.map((_, i) => i).sort((a, b) => NZ[a] - NZ[b]);
   labelBox.fill(null);
   coreBox = { x: core.x - cr, y: core.y - cr, w: cr * 2, h: cr * 2 };
@@ -384,8 +387,11 @@ function frame(now: number) {
   gr = g.createRadialGradient(core.x - cr * .3, core.y - cr * .3, 0, core.x, core.y, cr);
   gr.addColorStop(0, '#fff4d6'); gr.addColorStop(.5, `rgba(${C.amber},.9)`); gr.addColorStop(1, `rgba(${C.amber},.15)`);
   g.fillStyle = gr; g.beginPath(); g.arc(core.x, core.y, cr, 0, TAU); g.fill();
-  g.font = `800 ${Math.max(11, cr * .55) | 0}px "Bricolage Grotesque",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = `rgba(${C.ink},.85)`; g.fillText('DK', core.x, core.y + 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  // the name in the core, sized to fit the circle
+  g.font = `800 100px "Bricolage Grotesque",sans-serif`;
+  const fs = Math.max(9, Math.min(cr * .5, 100 * cr * 1.62 / g.measureText('DAEWON').width));
+  g.font = `800 ${fs.toFixed(1)}px "Bricolage Grotesque",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = `rgba(${C.ink},.88)`; g.fillText('DAEWON', core.x, core.y + 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   order.filter(i => NZ[i] >= 0).forEach(drawNode);
   // names on top of everything: the open or hovered project first, then live ones, then nearest first
   const live = (i: number) => PROJECTS[i].status === 'live';

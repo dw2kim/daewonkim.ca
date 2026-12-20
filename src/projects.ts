@@ -1,5 +1,5 @@
 // The projects shown as nodes on the orbit map. Add a project by adding an entry here; its year picks the ring.
-import type { BlockId, Kind } from './blocks';
+import type { BlockId, Kind, LayerId } from './blocks';
 
 export type Project = {
   name: string;
@@ -7,6 +7,7 @@ export type Project = {
   status: 'live' | 'archived' | 'draft';  // archived: still available, no longer maintained
   year: number;       // which orbit ring the project sits on: the year it shipped or started
   desc: string;
+  layers: LayerId[];  // stack layers it spans: drives the Mobile / Frontend / Backend filter
   blocks: BlockId[];  // building blocks it uses; colours the node ring and drives the block filter
   stats?: string[];   // proof points, shown in the detail view
   icon?: string;      // app icon, served from /public
@@ -25,16 +26,17 @@ export const PROJECTS: Project[] = [
     year: 2026,
     url: 'https://chatgpt-lab-web.vercel.app',
     repo: 'https://github.com/dw2kim/chatgpt-lab',
-    blocks: ['database', 'cache', 'queue', 'realtime', 'infra'],
+    layers: ['frontend', 'backend'],
+    blocks: ['database', 'cache', 'queue', 'realtime'],
     stack: [
       { name: 'PostgreSQL', block: 'database', role: 'Stores chats, messages and runs, with Flyway migrations.' },
       { name: 'Redis', block: 'cache', role: 'Carries tokens to the client: Pub/Sub compared with Streams.' },
       { name: 'Redis Streams', block: 'queue', role: 'Lets a client replay the tokens it missed after a reconnect.' },
       { name: 'Spring Boot', block: 'queue', role: 'The chat API; queues runs for the limited GPU slots.' },
       { name: 'Server-Sent Events', block: 'realtime', role: 'Streams tokens to the browser as the fake model produces them.' },
-      { name: 'Docker', block: 'infra', role: 'Compose runs Postgres and Redis locally; the app ships as an image.' },
-      { name: 'Terraform on AWS', block: 'infra', role: 'Builds the cloud setup: ECS, RDS Postgres, ElastiCache Redis and a load balancer.' },
-      { name: 'k6', block: 'infra', role: 'Load tests that break the naive app and measure each fix.' },
+      { name: 'Docker', role: 'Compose runs Postgres and Redis locally; the app ships as an image.' },
+      { name: 'Terraform on AWS', role: 'Builds the cloud setup: ECS, RDS Postgres, ElastiCache Redis and a load balancer.' },
+      { name: 'k6', role: 'Load tests that break the naive app and measure each fix.' },
       { name: 'Java 25', role: 'The language of the server and of the fake model it serves.' },
       { name: 'React + Vite', role: 'The web client: stream an answer, drop the connection, stop a run.' },
     ],
@@ -44,6 +46,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'One Punch — Home Workout',
     kind: 'app',
+    layers: ['mobile'],
     status: 'live',
     year: 2021,
     icon: '/apps/one_punch.png',
@@ -64,6 +67,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'YT Subs Count',
     kind: 'app',
+    layers: ['mobile'],
     status: 'archived',
     year: 2022,
     icon: '/apps/subs_count.png',
@@ -82,6 +86,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'Gym Timer Pro',
     kind: 'app',
+    layers: ['mobile'],
     status: 'archived',
     year: 2020,
     icon: '/apps/timer.png',
@@ -100,6 +105,7 @@ export const PROJECTS: Project[] = [
   {
     name: 'DK.SlidingPanel',
     kind: 'library',
+    layers: ['mobile'],
     status: 'archived',
     year: 2013,
     repo: 'https://github.com/dw2kim/slidingpanel',
