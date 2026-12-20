@@ -235,7 +235,8 @@ function release(e: PointerEvent) {
     cv.classList.remove('ck-grabbing');
     if (moved < 8 && e.type === 'pointerup') {
       const h = hit(e.clientX, e.clientY);
-      if (h >= 0) select(h); else ripples.push({ x: e.clientX, y: e.clientY, t0: performance.now() });
+      // a node opens its project; empty map closes the open one, back to the compact list
+      if (h >= 0) select(h); else { if (sel >= 0) select(-1); ripples.push({ x: e.clientX, y: e.clientY, t0: performance.now() }); }
       velY = velX = 0;
     }
   }
