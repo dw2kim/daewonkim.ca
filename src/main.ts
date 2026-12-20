@@ -5,11 +5,19 @@ import { autoSpin, matches, nodeAngles, ringRadius, ringYears, stackGroups, type
 
 /* ---------- theme colours from CSS tokens ---------- */
 const css = getComputedStyle(document.documentElement);
+// a canvas normalises any CSS colour to #rrggbb; an unset token gives '' so the caller can retry
+const probe = document.createElement('canvas').getContext('2d')!;
 const rgb = (n: string) => {
-  const h = css.getPropertyValue(n).trim().replace('#', '');
+  const v = css.getPropertyValue(n).trim();
+  if (!v) return '';
+  probe.fillStyle = '#000'; probe.fillStyle = v;
+  const h = String(probe.fillStyle).replace('#', '');
   return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
 };
-const C = { amber: rgb('--amber'), cyan: rgb('--cyan'), fg: rgb('--fg'), ink: rgb('--ink'), dim: rgb('--dim') };
+const C = { amber: '', cyan: '', fg: '', ink: '', dim: '' };
+// in dev the stylesheet can arrive after this script runs (e.g. on a phone over the network), so retry each frame until the tokens resolve
+const readColours = () => { (Object.keys(C) as (keyof typeof C)[]).forEach(k => { C[k] = rgb('--' + k); }); return Object.values(C).every(Boolean); };
+let coloursOk = readColours();
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAU = Math.PI * 2;
 
@@ -31,7 +39,6 @@ const RING = PROJECTS.map(p => YEARS.indexOf(p.year));
 const filled = new Set(RING);
 const speed = (k: number) => .11 * .65 ** k;               // rad/s; outer rings drift slower
 const phase = YEARS.map(() => 0), ang = BASE.slice();      // per-ring drift, and each node's current angle
-const R_OUT = ringRadius(YEARS.length - 1);
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const BCOL = Object.fromEntries(BLOCKS.map(b => [b.id, b.col])) as Record<BlockId, string>;
@@ -42,6 +49,8 @@ const ICONS = PROJECTS.map(p => { if (!p.icon) return null; const im = new Image
 /* ---------- state ---------- */
 const cv = $<HTMLCanvasElement>('c'), g = cv.getContext('2d')!, panel = $('panel'), hud = document.querySelector<HTMLElement>('.ck-hud')!;
 let W = 0, H = 0, dpr = 1, wide = true;
+// on phones the DAEWON core is large next to the tiny map, so the rings start further out to clear it
+const rad = (k: number) => ringRadius(k, wide ? .78 : 1.5);
 let TILT = .5; // camera looks down on the rings; steeper on phones to use the tall screen
 let rotY = .7, rotX = TILT, velY = 0, velX = 0, targetY: number | null = null, zoom = 1, sel = -1, hover = -1;
 let layerSel: LayerId | null = null, blockSel: BlockId | null = null, statusSel: Status | null = null; // list filters; they dim the map too
@@ -58,13 +67,13 @@ function layout() {
   const t0 = TILT; TILT = wide ? .5 : .8; rotX += TILT - t0;
   // fit the outermost ring into the free area: below the header, beside (or above) the panel.
   // Near side of the ring is enlarged by perspective, and labels stick out to the right.
-  const top = hud.getBoundingClientRect().bottom + 8, span = R_OUT * 2 * 1.12, depth = R_OUT * 2 * Math.sin(TILT) * 1.2 + .6;
+  const R_OUT = rad(YEARS.length - 1), top = hud.getBoundingClientRect().bottom + 8, span = R_OUT * 2 * 1.12, depth = R_OUT * 2 * Math.sin(TILT) * 1.2 + .6;
   if (wide) {
     const aw = W - panel.offsetWidth - 28, avail = H - top - 44;
     Object.assign(target, { cx: aw / 2, cy: top + avail / 2, scale: Math.max(50, Math.min(aw * .92 / span, avail / depth)) });
   } else {
     const avail = H - panel.offsetHeight - top - 10;
-    Object.assign(target, { cx: W / 2, cy: top + avail / 2, scale: Math.max(40, Math.min(W * .92 / span, avail / depth)) });
+    Object.assign(target, { cx: W / 2, cy: top + avail * .45, scale: Math.max(32, Math.min(W * .92 / span, avail / depth)) });
   }
   if (!view.ready) { Object.assign(view, target); view.ready = true; }
 }
@@ -83,17 +92,19 @@ function ringSvg(blocks: { col: string }[], size: number, live: boolean, centre 
   svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
   const seg = TAU / Math.max(1, blocks.length), gap = blocks.length > 1 ? .16 : 0;
   const pt = (a: number) => `${c + r * Math.cos(a)} ${c + r * Math.sin(a)}`;
-  if (!blocks.length) blocks = [{ col: `rgba(${C.fg},.35)` }];
+  if (!blocks.length) blocks = [{ col: 'color-mix(in srgb,var(--fg) 35%,transparent)' }];
   blocks.forEach((b, k) => {
     const a0 = -Math.PI / 2 + k * seg + gap / 2, a1 = a0 + seg - gap - (blocks.length === 1 ? .0001 : 0);
     const path = document.createElementNS(SVGNS, 'path');
     path.setAttribute('d', `M${pt(a0)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${pt(a1)}`);
-    Object.entries({ stroke: b.col, 'stroke-width': w, fill: 'none', opacity: live ? 1 : .7 }).forEach(([k2, v]) => path.setAttribute(k2, String(v)));
+    Object.entries({ 'stroke-width': w, fill: 'none', opacity: live ? 1 : .7 }).forEach(([k2, v]) => path.setAttribute(k2, String(v)));
+    path.style.stroke = b.col; // a style, not an attribute, so CSS tokens work
     svg.appendChild(path);
   });
   if (centre) {
     const ci = document.createElementNS(SVGNS, 'circle');
-    Object.entries({ cx: c, cy: c, r: r * .45, fill: `rgba(${C.fg},${live ? 1 : .75})` }).forEach(([k2, v]) => ci.setAttribute(k2, String(v)));
+    Object.entries({ cx: c, cy: c, r: r * .45, 'fill-opacity': live ? 1 : .75 }).forEach(([k2, v]) => ci.setAttribute(k2, String(v)));
+    ci.style.fill = 'var(--fg)';
     svg.appendChild(ci);
   }
   return svg;
@@ -111,10 +122,21 @@ const PILL = { live: 'LIVE', archived: 'ARCHIVED', draft: 'DRAFT' } as const;
 const pill = (p: Project) => { const e = el('span', 'ck-pill ck-' + p.status, PILL[p.status]); if (p.status === 'archived') e.title = 'Still available, no longer maintained'; return e; };
 
 $('mark').append(...ringSvg(BLOCKS.slice(), 60, true, false).childNodes);
-$('mark').insertAdjacentHTML('beforeend', `<circle cx="30" cy="30" r="13" fill="rgb(${C.amber})"/><text x="30" y="34.5" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="12" fill="rgb(${C.ink})">DK</text>`);
+$('mark').insertAdjacentHTML('beforeend', `<circle cx="30" cy="30" r="13" style="fill:var(--amber)"/><text x="30" y="34.5" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="12" style="fill:var(--ink)">DK</text>`);
 
 const listEl = $('list'), vList = $('vList'), vDetail = $('vDetail');
 $('cnt').textContent = String(PROJECTS.length);
+// phones: the sheet starts collapsed (title + a row of icons); tap it to expand, tap outside to collapse
+const lTog = $<HTMLButtonElement>('lTog');
+function expand(on: boolean) {
+  if (panel.classList.contains('ck-exp') === on) return;
+  panel.classList.toggle('ck-exp', on); lTog.setAttribute('aria-expanded', String(on));
+  lTog.setAttribute('aria-label', on ? 'Collapse project list' : 'Show all projects and filters');
+  if (!on) panel.scrollTop = 0;
+}
+lTog.onclick = e => { e.stopPropagation(); expand(!panel.classList.contains('ck-exp')); };
+vList.addEventListener('click', () => { if (!wide) expand(true); });
+addEventListener('pointerdown', e => { if (!wide && !panel.contains(e.target as Node)) expand(false); });
 // newest first in the list, grouped by year
 const ORDER = PROJECTS.map((_, i) => i).sort((a, b) => PROJECTS[b].year - PROJECTS[a].year || a - b);
 // layer chips toggle: Mobile, Frontend or Backend, or none for everything
@@ -208,9 +230,15 @@ function select(i: number) {
   targetY = ang[i] - Math.PI / 2; velY = velX = 0; // turn the node to the front of its ring
 }
 const step = (d: number) => select(ORDER[(ORDER.indexOf(sel) + d + ORDER.length) % ORDER.length]);
-$('dBack').onclick = () => { const was = sel; select(-1); document.querySelectorAll<HTMLElement>('.ck-row')[ORDER.filter(shown).indexOf(was)]?.focus(); };
+$('dBack').onclick = () => { const was = sel; select(-1); expand(true); document.querySelectorAll<HTMLElement>('.ck-row')[ORDER.filter(shown).indexOf(was)]?.focus(); };
 $('dPrev').onclick = () => step(-1); $('dNext').onclick = () => step(1);
 renderList();
+ORDER.forEach(i => {
+  const p = PROJECTS[i], b = el('button', 'ck-pk') as HTMLButtonElement;
+  b.setAttribute('aria-label', p.name); b.title = p.name; b.append(thumb(p));
+  b.onclick = e => { e.stopPropagation(); select(i); };
+  $('peek').appendChild(b);
+});
 const fromHash = () => { const i = PROJECTS.findIndex(p => '#' + slug(p) === location.hash); if (i >= 0 && i !== sel) select(i); };
 addEventListener('hashchange', fromHash);
 
@@ -268,7 +296,7 @@ cv.addEventListener('keydown', e => {
 });
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (sel >= 0) select(-1); else if (layerSel || blockSel || statusSel) { layerSel = null; blockSel = null; statusSel = null; renderList(); }
+  if (sel >= 0) select(-1); else if (!wide && panel.classList.contains('ck-exp')) expand(false); else if (layerSel || blockSel || statusSel) { layerSel = null; blockSel = null; statusSel = null; renderList(); }
 });
 
 /* ---------- render loop ---------- */
@@ -287,6 +315,7 @@ function label(i: number, text: string, x: number, y: number, on: boolean) {
 }
 let last = performance.now();
 function frame(now: number) {
+  if (!coloursOk) coloursOk = readColours();
   const t = now / 1000, dt = Math.min(.1, (now - last) / 1000); last = now;
   for (const k of ['cx', 'cy', 'scale'] as const) view[k] += (target[k] - view[k]) * .12;
   if (targetY !== null) {
@@ -308,7 +337,7 @@ function frame(now: number) {
   };
   const bob = (i: number) => reduceMotion ? 0 : Math.sin(t * 1.2 + i) * .03;
   PROJECTS.forEach((_, i) => {
-    const r = ringRadius(RING[i]), q = proj(Math.cos(ang[i]) * r, bob(i), Math.sin(ang[i]) * r);
+    const r = rad(RING[i]), q = proj(Math.cos(ang[i]) * r, bob(i), Math.sin(ang[i]) * r);
     NX[i] = q.x; NY[i] = q.y; NZ[i] = q.z; NF[i] = q.f;
   });
   const ns = Math.min(1.2, S / 140 + .15);
@@ -323,7 +352,7 @@ function frame(now: number) {
 
   /* rings, one per year; the last is the empty "next" ring */
   YEARS.forEach((y, k) => {
-    const r = ringRadius(k), has = filled.has(k);
+    const r = rad(k), has = filled.has(k);
     g.beginPath();
     for (let a = 0; a <= 96; a++) { const q = proj(Math.cos(a / 96 * TAU) * r, 0, Math.sin(a / 96 * TAU) * r); a ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); }
     g.strokeStyle = `rgba(${C.fg},${has ? .16 : .07})`; g.lineWidth = 1; g.setLineDash(has ? [] : [3, 6]); g.stroke(); g.setLineDash([]);

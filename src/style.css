@@ -125,12 +125,21 @@ img.ck-node{border-radius:22%;box-shadow:0 0 0 1px var(--line)}
 .ck-sec2{border:1px solid var(--line);color:var(--fg);text-decoration:none;font:500 14px/1 var(--f-mono);padding:14px 18px}
 .ck-sec2:hover{border-color:var(--cyan);color:var(--cyan)}
 
+.ck-tog,.ck-peek{display:none} /* phone only: the collapsed sheet */
 @media (max-width:759px){
   :root{--pw:100%}
   .ck-hint{display:none}
   #panel,#panel.ck-open{top:auto;left:0;right:0;bottom:0;width:auto;height:auto;max-height:36vh;border-width:1px 0 0;
     padding-bottom:env(safe-area-inset-bottom,0px);transition:max-height .35s ease}
-  #panel.ck-open{max-height:60vh}
+  #panel.ck-open,#panel.ck-exp{max-height:60vh}
+  /* collapsed by default: just the title and one row of project icons, so the orbit gets the screen */
+  .ck-tog{display:block;padding:8px 12px;transition:transform .25s ease}
+  #panel.ck-exp .ck-tog{transform:rotate(180deg)}
+  #panel:not(.ck-exp) #vList{cursor:pointer}
+  #panel:not(.ck-exp) #vList :is(.ck-seg,#filt,#list){display:none}
+  #panel:not(.ck-exp) .ck-peek{display:flex;gap:12px;padding:2px 16px 14px;overflow-x:auto}
+  .ck-pk{background:none;border:0;padding:0;cursor:pointer;flex:none}
+  .ck-pk .ck-node{width:36px;height:36px}
   .ck-grab{display:block;width:40px;height:4px;background:var(--line);margin:8px auto 0}
   .ck-top,.ck-yr,.ck-row,.ck-filt,.ck-ds,.ck-dh,.ck-acts{padding-left:16px;padding-right:16px}
   .ck-me a{padding:7px 7px;gap:5px;font-size:11.5px}
